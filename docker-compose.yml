@@ -1,0 +1,23 @@
+# One-command local startup: docker compose up --build
+# The app and API are served together on http://localhost:8000.
+services:
+  workbench:
+    build: .
+    image: fde-llm-evals-workbench:local
+    ports:
+      - "${WORKBENCH_PORT:-8000}:8000"
+    environment:
+      # Defaults run fully offline. Export LLM_PROVIDER=openai and OPENAI_API_KEY to use OpenAI.
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      DEFAULT_PROMPT_VERSION: ${DEFAULT_PROMPT_VERSION:-triage-v3}
+      # Make mock responses take their modelled latency so the UI behaves like a real call.
+      MOCK_SIMULATE_LATENCY: ${MOCK_SIMULATE_LATENCY:-true}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - workbench-data:/data
+    restart: unless-stopped
+
+volumes:
+  workbench-data:
